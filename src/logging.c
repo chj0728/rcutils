@@ -600,11 +600,18 @@ const char * expand_time_as_date(
   return expand_time(logging_input, logging_output, rcutils_time_point_value_as_date_string);
 }
 
+// const char * expand_time_as_seconds(
+//   const logging_input * logging_input,
+//   rcutils_char_array_t * logging_output)
+// {
+//   return expand_time(logging_input, logging_output, rcutils_time_point_value_as_seconds_string);
+// }
+
 const char * expand_time_as_seconds(
   const logging_input * logging_input,
   rcutils_char_array_t * logging_output)
 {
-  return expand_time(logging_input, logging_output, rcutils_time_point_value_as_seconds_string);
+  return expand_time(logging_input, logging_output, rcutils_time_point_value_as_hmsms_string);
 }
 
 const char * expand_time_as_nanoseconds(
