@@ -129,6 +129,71 @@ rcutils_time_point_value_as_seconds_string(
   return RCUTILS_RET_OK;
 }
 
+rcutils_ret_t rcutils_time_point_value_as_hmsms_string(
+  const rcutils_time_point_value_t * time_point,
+  char * str,
+  size_t str_size)
+{
+  RCUTILS_CHECK_ARGUMENT_FOR_NULL(time_point, RCUTILS_RET_INVALID_ARGUMENT);
+  RCUTILS_CHECK_ARGUMENT_FOR_NULL(str, RCUTILS_RET_INVALID_ARGUMENT);
+  if (0 == str_size) {
+    return RCUTILS_RET_OK;
+  }
+
+  // ----------------- ROS2 默认使用 UTC 时间 -----------------
+  // // best to abs it to avoid issues with negative values in C89, see:
+  // //   https://stackoverflow.com/a/3604984/671658
+  // uint64_t abs_time_point = (uint64_t)llabs(*time_point);
+  // // Calculate hours, minutes, seconds, and milliseconds
+  // uint64_t milliseconds = abs_time_point / 1000000u; // Convert nanoseconds to milliseconds
+  // uint64_t seconds = milliseconds / 1000u;
+  // uint64_t minutes = seconds / 60u;
+  // uint64_t hours = minutes / 60u;
+  // milliseconds %= 1000u;
+  // seconds %= 60u;
+  // minutes %= 60u;
+  // hours %= 24u;
+  
+  // if (rcutils_snprintf(
+  //     str, str_size, "%s%02" PRId64 ":%02" PRId64 ":%02" PRId64 ".%03" PRId64,
+  //     (*time_point >= 0) ? "" : "->", hours, minutes, seconds, milliseconds) < 0)
+  // {
+  //   RCUTILS_SET_ERROR_MSG("failed to format time point into string");
+  //   return RCUTILS_RET_ERROR;
+  // }
+  // ------------------------------------------------------------
+
+  // ----------------- 修改为本地时间 -----------------
+  // 转换为秒和纳秒
+  time_t seconds = (time_t)(*time_point / 1000000000LL);
+  long nanoseconds = (long)(*time_point % 1000000000LL);
+  
+  // 获取本地时间
+  struct tm *local_time = localtime(&seconds);
+  if (local_time == NULL) {
+    RCUTILS_SET_ERROR_MSG("failed to convert to local time");
+    return RCUTILS_RET_ERROR;
+  }
+  
+  // 格式化为字符串
+  if (rcutils_snprintf(
+      str, str_size, "%04d-%02d-%02d %02d:%02d:%02d.%03ld",
+      local_time->tm_year + 1900,  // 年份从1900开始
+      local_time->tm_mon + 1,      // 月份从0开始
+      local_time->tm_mday,         // 日期
+      local_time->tm_hour,         // 小时（已经是本地时间）
+      local_time->tm_min,          // 分钟
+      local_time->tm_sec,          // 秒
+      nanoseconds / 1000000L       // 毫秒
+  ) < 0) {
+    RCUTILS_SET_ERROR_MSG("failed to format local datetime string");
+    return RCUTILS_RET_ERROR;
+  }
+  // ------------------------------------------------------------
+
+  return RCUTILS_RET_OK;
+}
+
 #if __cplusplus
 }
 #endif

@@ -223,6 +223,17 @@ static const char * expand_time_as_date(
   return expand_time(logging_input, logging_output, rcutils_time_point_value_as_date_string);
 }
 
+// static const char * expand_time_as_seconds(
+//   const logging_input_t * logging_input,
+//   rcutils_char_array_t * logging_output,
+//   size_t start_offset, size_t end_offset)
+// {
+//   (void)start_offset;
+//   (void)end_offset;
+
+//   return expand_time(logging_input, logging_output, rcutils_time_point_value_as_seconds_string);
+// }
+
 static const char * expand_time_as_seconds(
   const logging_input_t * logging_input,
   rcutils_char_array_t * logging_output,
@@ -231,7 +242,7 @@ static const char * expand_time_as_seconds(
   (void)start_offset;
   (void)end_offset;
 
-  return expand_time(logging_input, logging_output, rcutils_time_point_value_as_seconds_string);
+  return expand_time(logging_input, logging_output, rcutils_time_point_value_as_hmsms_string);
 }
 
 static const char * expand_time_as_nanoseconds(
